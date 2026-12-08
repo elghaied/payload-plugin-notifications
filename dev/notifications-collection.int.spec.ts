@@ -17,6 +17,12 @@ describe('createNotificationsCollection', () => {
     expect(c.admin?.useAsTitle).toBe('message')
   })
 
+  test('turns off versions and authorship (Payload 4 defaults both on)', () => {
+    const c = createNotificationsCollection(sanitizeConfig({}))
+    expect(c.versions).toBe(false)
+    expect((c as { authorship?: unknown }).authorship).toBe(false)
+  })
+
   test('hideFromNav: true hides the collection from nav', () => {
     const c = createNotificationsCollection(sanitizeConfig({ hideFromNav: true }))
     expect(c.admin?.hidden).toBe(true)

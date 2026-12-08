@@ -12,8 +12,8 @@ let bob: any
 
 beforeAll(async () => {
   payload = await getPayload({ config })
-  alice = await payload.create({ collection: 'users', data: { email: `alice-${Date.now()}@t.com`, password: 'test1234' } })
-  bob = await payload.create({ collection: 'users', data: { email: `bob-${Date.now()}@t.com`, password: 'test1234' } })
+  alice = await payload.create({ collection: 'users', data: { email: `alice-${Date.now()}@t.com`, password: 'test1234' }, overrideAccess: true })
+  bob = await payload.create({ collection: 'users', data: { email: `bob-${Date.now()}@t.com`, password: 'test1234' }, overrideAccess: true })
   await pushNotification(payload, { message: 'for alice', recipient: alice.id })
   await pushNotification(payload, { message: 'for bob', recipient: bob.id })
 })

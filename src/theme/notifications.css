@@ -1,17 +1,23 @@
 :root {
-  --pn-bg: var(--theme-elevation-0, #1b1b1f);
-  --pn-bg-hover: var(--theme-elevation-50, #23232b);
-  --pn-border: var(--theme-elevation-150, #34343d);
-  --pn-text: var(--theme-elevation-800, #e3e3e6);
-  --pn-text-muted: var(--theme-elevation-500, #9a9aa6);
-  /* Bell icon color — elevation-800 is dark in light mode, light in dark mode, so the
-     inline SVG (fill: currentColor) keeps correct contrast against the header in both. */
-  --pn-icon: var(--theme-elevation-800, #e3e3e6);
-  --pn-accent: var(--theme-success-500, #3b82f6);
-  --pn-link: var(--theme-success-500, #1587ba);
-  --pn-info: var(--theme-text-info, #60a5fa);
-  --pn-warning: var(--theme-warning-500, #f59e0b);
-  --pn-success: var(--theme-success-500, #22c55e);
+  /* Payload 4 token first, then the Payload 3 variable, then a literal (the plugin supports both
+     majors). Every other rule in this file reads only these --pn-* values. */
+  --pn-bg: var(--color-bg-elevated, var(--theme-elevation-0, #1b1b1f));
+  --pn-bg-hover: var(--color-bg-hover, var(--theme-elevation-50, #23232b));
+  --pn-border: var(--color-border, var(--theme-elevation-150, #34343d));
+  --pn-text: var(--color-text, var(--theme-elevation-800, #e3e3e6));
+  --pn-text-muted: var(--color-text-secondary, var(--theme-elevation-500, #9a9aa6));
+  /* Bell icon color: dark in light mode, light in dark mode, so the inline SVG
+     (fill: currentColor) keeps contrast against the header in both. */
+  --pn-icon: var(--color-icon, var(--theme-elevation-800, #e3e3e6));
+  --pn-accent: var(--color-bg-brand, var(--theme-success-500, #3b82f6));
+  --pn-on-accent: var(--color-text-onbrand, #fff);
+  --pn-link: var(--color-text-brand, var(--theme-success-500, #1587ba));
+  --pn-info: var(--color-bg-info, var(--theme-text-info, #60a5fa));
+  --pn-warning: var(--color-icon-warning, var(--theme-warning-500, #f59e0b));
+  --pn-success: var(--color-icon-success, var(--theme-success-500, #22c55e));
+  /* Under Payload 4's popup cap (320px with 8px padding), so the panel scrolls, not the popup,
+     and the sticky "See all" footer stays visible. */
+  --pn-panel-max-height: 300px;
 }
 
 /* Bell trigger in the admin header */
@@ -29,7 +35,7 @@
 .pn-panel {
   width: 340px;
   max-width: 90vw;
-  max-height: 70vh;
+  max-height: min(var(--pn-panel-max-height), 70vh);
   overflow-y: auto;
   background: var(--pn-bg);
   color: var(--pn-text);
@@ -108,4 +114,4 @@
   cursor: pointer;
 }
 .pn-pager__btn:hover { background: var(--pn-bg-hover); }
-.pn-pager__btn--active { background: var(--pn-accent); border-color: var(--pn-accent); color: #fff; }
+.pn-pager__btn--active { background: var(--pn-accent); border-color: var(--pn-accent); color: var(--pn-on-accent); }

@@ -3,10 +3,10 @@ import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
-import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { Posts } from './collections/Posts.js'
+import { Users } from './collections/Users.js'
 import { testEmailAdapter } from './helpers/testEmailAdapter.js'
 import { seed } from './seed.js'
 
@@ -56,7 +56,7 @@ const buildConfigWithDB = async () => {
         baseDir: path.resolve(dirname),
       },
     },
-    collections: [Posts],
+    collections: [Posts, Users],
     db: mongooseAdapter({
       connectOptions: { serverSelectionTimeoutMS: 2000 },
       ensureIndexes: true,
@@ -69,7 +69,6 @@ const buildConfigWithDB = async () => {
     },
     plugins: [payloadPluginNotifications({})],
     secret: process.env.PAYLOAD_SECRET || 'test-secret_key',
-    sharp,
     typescript: {
       // Don't fire-and-forget a `generate:types` child on every init (the orphan-spawn source).
       // Regen explicitly via `pnpm dev:generate-types` (routed through the reaping CLI wrapper).

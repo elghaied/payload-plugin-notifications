@@ -106,6 +106,8 @@ export const NotificationBell = ({
         </div>
       )}
       showScrollbar
+      // Payload 4 popups default to a dark theme; follow the admin's. v3 ignores the prop.
+      theme="auto"
     />
   )
 }

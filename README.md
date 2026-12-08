@@ -46,6 +46,8 @@ Two decoupled layers:
 pnpm add @elghaied/payload-plugin-notifications
 ```
 
+Works with Payload 3 (`^3.84.1`) and Payload 4 (`^4.0.0-beta.12`).
+
 ## Usage
 
 ```ts
@@ -118,6 +120,14 @@ depend on it.
 | `link` | text | e.g. `/admin/collections/invoices/123` |
 | `type` | select | `info` \| `warning` \| `success` |
 | `read` | checkbox | default `false` |
+
+Deleting a user, or a tenant when multi-tenant is on, first deletes the notifications that point at it, in
+the same transaction. The plugin adds this as a `beforeDelete` hook on your users and tenants collections,
+so declare them in `config.collections` before the plugin runs. Payload's auto-added default `users`
+collection can't be hooked. On a SQL adapter that collection's deletes then fail for users who have
+notifications, because the `recipient` relationship is required.
+
+The collection keeps no versions and no authorship columns (`versions: false`, `authorship: false`).
 
 ## Extension points (not built in v1)
 

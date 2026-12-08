@@ -35,6 +35,7 @@ export const seed = async (payload: Payload) => {
   const { docs: existingUsers } = await payload.find({
     collection: 'users',
     limit: 1,
+    overrideAccess: true, // v4 defaults Local API calls to access-checked
     where: { email: { equals: devUser.email } },
   })
 
@@ -43,6 +44,7 @@ export const seed = async (payload: Payload) => {
     (await payload.create({
       collection: 'users',
       data: devUser,
+      overrideAccess: true,
     }))
 
   // Demo notifications are for the running dev app only — skip under the test runner so
@@ -54,6 +56,7 @@ export const seed = async (payload: Payload) => {
   // Only seed notifications once (so a real DATABASE_URI doesn't accumulate dupes).
   const { totalDocs: existingNotifications } = await payload.count({
     collection: 'notifications',
+    overrideAccess: true,
     where: { recipient: { equals: user.id } },
   })
 
@@ -61,7 +64,7 @@ export const seed = async (payload: Payload) => {
     for (const data of sampleNotifications(user.id)) {
       // overrideAccess defaults to true in the Local API, so this bypasses the
       // system-only `create: false` access rule on the collection.
-      await payload.create({ collection: 'notifications', data })
+      await payload.create({ collection: 'notifications', data, overrideAccess: true })
     }
     payload.logger.info(`Seeded ${sampleNotifications(user.id).length} demo notifications`)
   }

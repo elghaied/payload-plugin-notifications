@@ -6,6 +6,7 @@ import type { NotificationsPluginConfig } from './types.js'
 
 import { createNotificationsCollection } from './collections/notifications.js'
 import { createStreamEndpoint } from './endpoints/stream.js'
+import { createClearRecipientNotificationsHook } from './hooks/clearRecipientNotifications.js'
 import { createFanoutHook } from './hooks/fanout.js'
 import { notificationRegistry } from './registry/index.js'
 import { translations } from './translations/index.js'
@@ -34,6 +35,26 @@ export const payloadPluginNotifications =
     }
 
     config.collections.push(collection)
+
+    // Cascade deletes from the user and tenant collections onto their notifications. Runs even when
+    // `disabled`, because the collection (and its required relationships) still exists. A collection
+    // Payload adds itself later (the default `users`) can't be hooked from here.
+    const cascades: Array<[string, string]> = [[sanitized.usersSlug, 'recipient']]
+    if (sanitized.tenants) {
+      cascades.push([sanitized.tenants.tenantsSlug, sanitized.tenants.tenantFieldName])
+    }
+    for (const [slug, field] of cascades) {
+      const parent = config.collections.find((c) => c.slug === slug)
+      if (parent) {
+        parent.hooks = {
+          ...parent.hooks,
+          beforeDelete: [
+            ...(parent.hooks?.beforeDelete ?? []),
+            createClearRecipientNotificationsHook(sanitized.notificationsSlug, field),
+          ],
+        }
+      }
+    }
 
     // Merge plugin admin-UI translations (user translations win on conflict). Done before the
     // `disabled` return so the always-added collection's label functions still resolve.

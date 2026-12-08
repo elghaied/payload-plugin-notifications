@@ -124,6 +124,7 @@ Two decoupled layers; the live push is always a side effect of the DB write, nev
 | `src/types.ts` | `NotificationsPluginConfig` + `sanitizeConfig()` → `SanitizedConfig`; `NOTIFICATION_TYPES`. |
 | `src/collections/notifications.ts` | `createNotificationsCollection(sanitized)`. Fields: `recipient`, (optional `tenant`), `message`, `link`, `type`, `read`. Access: read = recipient-scoped (+ tenant AND when multi-tenant); create = `false` (system-only); update/delete = own rows. **Visible in nav by default** (`hideFromNav: false`) so the list view is reachable. Its list view is **fully replaced** via `admin.components.views.list.Component` → `NotificationsListView` (slug via `clientProps`). |
 | `src/registry/index.ts` | `NotificationRegistry` interface + `InMemoryRegistry` + `notificationRegistry` singleton. `Map<userId, Set<controller>>`. Distributed impl (PG LISTEN/NOTIFY / Mongo change streams) is a documented future swap, not built. |
+| `src/hooks/clearRecipientNotifications.ts` | `beforeDelete` hook the plugin adds to the users collection (and the tenants collection when multi-tenant) to delete the rows pointing at the parent first, in the same transaction. Without it, SQL adapters fail the parent delete: the relationship is required but Payload's FK is `ON DELETE SET NULL`. Only collections already in `config.collections` can be hooked. |
 | `src/hooks/fanout.ts` | `createFanoutHook(registry)` — `afterChange`; on `create`, `registry.emitToUser(recipientId, doc)`. Best-effort (never throws into the write path). |
 | `src/endpoints/stream.ts` | `createStreamEndpoint(registry)` → `/api/<slug>/stream`. 401 if no `req.user`; else streaming `text/event-stream` Response; registers the closure-captured controller; cleanup via `cancel()` + `req.signal` abort. |
 | `src/pushNotification.ts` | `pushNotification(payload, { recipient, message, link?, type?, tenant?, req? })` → `payload.create(..., overrideAccess: true)`. The single seam where `payload.jobs.queue()` would swap in later. Pass `req` inside a hook to join its transaction. |
@@ -135,7 +136,7 @@ Two decoupled layers; the live push is always a side effect of the DB write, nev
 | `src/hooks/useMinuteTick.ts` | `'use client'` — a `nowMs` that ticks every 60s so relative labels auto-update (one timer per surface). |
 | `src/utilities/markNotificationRead.ts` | Shared `PATCH /api/<slug>/<id> { read:true }`. Used by both surfaces' `onActivate` so clicking a row marks read everywhere. |
 | `src/utilities/safeHref.ts` | **XSS guard** — validates a notification `link` (relative or http(s)) before navigation; rejects `javascript:`/`data:`/protocol-relative. Used before every `window.location.href`/anchor. |
-| `src/theme/notifications.css` | The single theme-indirection file. Maps Payload `--theme-*` tokens to `--pn-*` at **`:root`** so the portal-rendered `Popup` (mounted at `<body>`) can read them. Holds `.pn-bell`/`.pn-panel`/`.pn-row*`/`.pn-list*`/`.pn-pager*`. Verified rendered in light + dark. |
+| `src/theme/notifications.css` | The single theme-indirection file. Maps Payload 4 `--color-*` tokens (falling back to v3 `--theme-*`, then a literal) to `--pn-*` at **`:root`** so the portal-rendered `Popup` (mounted at `<body>`) can read them. Holds `.pn-bell`/`.pn-panel`/`.pn-row*`/`.pn-list*`/`.pn-pager*`. Verified rendered in light + dark. |
 
 - **SSE transport: Approach A (Payload collection endpoint).** Phase-0 spike (2026-06-07)
   confirmed a Payload endpoint returning a `text/event-stream` `Response` flushes
@@ -143,11 +144,24 @@ Two decoupled layers; the live push is always a side effect of the DB write, nev
   abort + ReadableStream `cancel()` both fire on client disconnect**. So the live stream is a
   `/stream` collection endpoint at `/api/<notificationsSlug>/stream`; no hand-written Next.js
   route needed. (Approach B — exported Next.js route — remains the documented fallback, unused.)
-- **`users` is auto-injected** by Payload (no explicit auth collection needed in the dev harness).
+- **The dev harness declares `users` explicitly** (`dev/collections/Users.ts`). Payload's auto-injected default is added after plugins run, so the delete cascade couldn't attach to it.
 - **Tests:** all in `dev/*.int.spec.ts`. Pure-logic tests (types, registry, collection factory,
   fanout, stream endpoint, plugin assembly) need no DB; integration tests (`pushNotification`,
   `access-isolation`) boot the in-memory Mongo. `vitest.config.js` stubs `.css` imports so the
   `@payloadcms/ui` component chain loads under the node test env.
+
+## Payload 3 + 4
+
+Peers allow both majors (`^3.84.1 || ^4.0.0-beta.12`). The dev harness runs on v4.
+
+- **Local API access:** v4 defaults `overrideAccess` to `false` (v3: `true`). Every Local API call
+  passes it explicitly, including the dev seed and the specs' own setup calls.
+- **Collection defaults:** v4 turns on `versions` and `authorship`; the notifications collection
+  sets both to `false`.
+- **Bell popup:** v4's `Popup` defaults to a dark theme (we pass `theme="auto"`) and caps its
+  content at 320px, so `--pn-panel-max-height` (300px) keeps the panel the scroller and the
+  sticky "See all" footer visible.
+- After a Payload bump, regenerate the import map (`pnpm dev:generate-importmap`).
 
 ## Configuration
 

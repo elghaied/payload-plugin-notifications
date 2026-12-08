@@ -1,5 +1,18 @@
 # @elghaied/payload-plugin-notifications
 
+## Unreleased
+
+### Added
+
+- **Payload 4 support** (tested on `4.0.0-beta.12`). The `payload` and `@payloadcms/translations` peers are now `^3.84.1 || ^4.0.0-beta.12`.
+- **Deleting a user (or tenant) now deletes their notifications first.** The plugin adds a `beforeDelete` hook to the users collection, and to the tenants collection when multi-tenant is on. Before, on SQL adapters, deleting a user who had notifications failed: `recipient` is required, but Payload's foreign key is `ON DELETE SET NULL`. Hooks attach only to collections already in `config.collections`.
+
+### Changed
+
+- The notifications collection sets `versions: false` and `authorship: false`. Payload 4 turns both on by default, which would add `createdBy`/`updatedBy` and a version row on every mark-as-read. Payload 3 ignores `authorship`.
+- Theme tokens: `--pn-*` now read Payload 4's `--color-*` tokens first, then the Payload 3 `--theme-*` variables. New `--pn-on-accent` (active pager text) and `--pn-panel-max-height` (300px).
+- The bell's popup follows the admin theme (`theme="auto"`; Payload 4 defaults popups to dark). The dropdown panel is capped at 300px, so it stays the scroller inside Payload 4's 320px popup and the "See all" footer stays visible.
+
 ## 1.0.0
 
 Initial release — in-dashboard notifications for the Payload admin with a live SSE bell.

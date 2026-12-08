@@ -14,6 +14,7 @@ beforeAll(async () => {
   const user = await payload.create({
     collection: 'users',
     data: { email: `recip-${Date.now()}@test.com`, password: 'test1234' },
+    overrideAccess: true,
   })
   userId = String(user.id)
 })
@@ -35,7 +36,7 @@ describe('pushNotification', () => {
     expect(doc.type).toBe('success')
     expect(doc.read).toBe(false)
 
-    const found = await payload.findByID({ id: doc.id, collection: 'notifications' })
+    const found = await payload.findByID({ id: doc.id, collection: 'notifications', overrideAccess: true })
     const recipientId =
       found.recipient && typeof found.recipient === 'object' && 'id' in found.recipient
         ? String((found.recipient as { id: unknown }).id)

@@ -59,6 +59,9 @@ export const createNotificationsCollection = (config: SanitizedConfig): Collecti
       hidden: hideFromNav,
       useAsTitle: 'message',
     },
+    // A notification is a throwaway row: Payload 4 would otherwise add createdBy/updatedBy and a
+    // version per mark-as-read (`versions` below). v3 ignores `authorship`.
+    authorship: false,
     fields: [
       {
         name: 'recipient',
@@ -106,6 +109,7 @@ export const createNotificationsCollection = (config: SanitizedConfig): Collecti
       singular: ({ t }) => (t as unknown as (k: string) => string)('plugin-notifications:singular'),
     },
     timestamps: true,
+    versions: false,
   }
 
   return collection

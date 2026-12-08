@@ -48,4 +48,25 @@ describe('payloadPluginNotifications', () => {
     expect(out.collections!.find((c) => c.slug === 'posts')).toBeDefined()
     expect(out.admin!.components!.actions).toContain('existing#Action')
   })
+
+  test('deleting a recipient user or tenant first deletes their notifications (beforeDelete)', () => {
+    const cfg = {
+      admin: {},
+      collections: [
+        { slug: 'users', auth: true, fields: [] },
+        { slug: 'tenants', fields: [] },
+      ],
+    } as unknown as Config
+    const out = payloadPluginNotifications({ tenants: {} })(cfg)
+    const hooksOf = (slug: string) =>
+      out.collections!.find((c) => c.slug === slug)!.hooks?.beforeDelete ?? []
+    expect(hooksOf('users')).toHaveLength(1)
+    expect(hooksOf('tenants')).toHaveLength(1)
+  })
+
+  test('leaves the tenants collection alone in single-tenant mode, and skips absent collections', () => {
+    const cfg = { admin: {}, collections: [{ slug: 'tenants', fields: [] }] } as unknown as Config
+    const out = payloadPluginNotifications({})(cfg)
+    expect(out.collections!.find((c) => c.slug === 'tenants')!.hooks?.beforeDelete).toBeUndefined()
+  })
 })
