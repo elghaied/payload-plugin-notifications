@@ -1,6 +1,6 @@
 {
   "name": "@elghaied/payload-plugin-notifications",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "In-dashboard notifications for the Payload admin, with a live SSE bell.",
   "author": "elghaied",
   "license": "MIT",
