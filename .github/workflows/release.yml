@@ -9,9 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 9
+      - uses: pnpm/action-setup@v6  # pnpm version comes from package.json#packageManager
       - uses: actions/setup-node@v6
         with:
           node-version: 24  # Payload 4 needs Node ^24.22.3
@@ -23,9 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 9
+      - uses: pnpm/action-setup@v6  # pnpm version comes from package.json#packageManager
       - uses: actions/setup-node@v6
         with:
           node-version: 24  # Payload 4 needs Node ^24.22.3
@@ -37,9 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 9
+      - uses: pnpm/action-setup@v6  # pnpm version comes from package.json#packageManager
       - uses: actions/setup-node@v6
         with:
           node-version: 24  # Payload 4 needs Node ^24.22.3
@@ -55,9 +49,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 9
+      - uses: pnpm/action-setup@v6  # pnpm version comes from package.json#packageManager
       - uses: actions/setup-node@v6
         with:
           node-version: 24  # Payload 4 needs Node ^24.22.3
@@ -98,8 +90,8 @@ jobs:
           body_path: /tmp/release-body.md
 
       - run: npm install -g npm@latest
-      # npm Trusted Publishing (OIDC): with `id-token: write` and a trusted publisher
-      # configured for this package on npmjs.com, npm authenticates via the GitHub OIDC
-      # token — no NPM_TOKEN needed. Provenance is attested from the same token.
+      # Trusted Publishing (OIDC): pnpm 12 publishes on its own and exchanges the GitHub OIDC
+      # token (granted by `id-token: write`) with npm for the configured trusted publisher.
+      # No NPM_TOKEN; provenance is attested from the same token.
       - name: Publish to npm
         run: pnpm publish --no-git-checks --provenance --access public
