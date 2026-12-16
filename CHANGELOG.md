@@ -1,5 +1,11 @@
 # @elghaied/payload-plugin-notifications
 
+## Unreleased
+
+### Fixed
+
+- **The bell's dropdown no longer squeezes its text.** Payload 4 popups set `white-space: nowrap`, and the rows inherited it, so a long message stayed on one line, ran under its time and scrolled the panel sideways. The panel now wraps text, never scrolls sideways, shows each message on two lines at most (ending in "…", full text on hover and in the list view), is 360px wide, and opens leftward from the bell (`horizontalAlign="right"`) so it stays on screen.
+
 ## 1.1.0 — 2026-12-08
 
 ### Added

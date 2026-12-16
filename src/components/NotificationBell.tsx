@@ -86,6 +86,8 @@ export const NotificationBell = ({
           {unreadCount > 0 && <Pill>{unreadCount}</Pill>}
         </span>
       }
+      // Open leftward from the bell: it sits at the header's right edge.
+      horizontalAlign="right"
       onToggleOpen={(active) => {
         if (active) {
           void refresh()

@@ -43,7 +43,9 @@ export const NotificationRow = ({
       role="button"
       tabIndex={0}
     >
-      <span className="pn-row__msg">{notification.message}</span>
+      <span className="pn-row__msg" title={size === 'dropdown' ? notification.message : undefined}>
+        {notification.message}
+      </span>
       <time className="pn-row__time" dateTime={notification.createdAt} title={title}>
         {label}
       </time>
